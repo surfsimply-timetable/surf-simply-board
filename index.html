@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surf Simply week board</title>
+<meta name="claude:search" content="A guest-facing weekly schedule for a surf coaching resort, drawn as a chalk blackboard. Each day from Sunday to Friday lists times for surf, theory, meals, massages and taxis, with guest first names beside personal bookings. Guests swipe between days on a phone or see the whole week on a big screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@700&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly camp noticeboard, written by hand each morning
+   IDEA: the on-site blackboard by the stairs, one panel per day
+   PICTURE: the board itself, slate with chalk dust in a wooden frame
+   COLOUR and TYPE: slate #1e2523, chalk white, soft chalk yellow for names; Cabin Sketch heads, Kalam lines
+   LAYOUT: week title, day chips, then the days: swipe one per screen on phones, 3 x 2 grid on wide screens */
+:root{color-scheme:dark;--wood:#6b4a2f;--slate:#1e2523;--chalk:#f2f0e8;--dim:#b9bcb3;--name:#f3df9a;--line:rgba(242,240,232,.18)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#2b211a;color:var(--chalk);font:18px/1.45 Kalam,"Segoe Print","Comic Sans MS",cursive;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.frame{margin:0 auto;max-width:1400px;padding:max(10px,env(safe-area-inset-top)) 10px 10px;min-height:100vh;min-height:100dvh;display:flex}
+.board{flex:1;border:12px solid var(--wood);border-image:linear-gradient(135deg,#8a6240,#5a3c24 40%,#7a5536 70%,#4e331f) 1;
+  background:radial-gradient(60% 40% at 20% 15%,rgba(255,255,255,.06),transparent 70%),radial-gradient(50% 35% at 80% 70%,rgba(255,255,255,.05),transparent 70%),radial-gradient(30% 20% at 55% 40%,rgba(255,255,255,.035),transparent 70%),var(--slate);
+  box-shadow:inset 0 0 60px rgba(0,0,0,.55);padding:clamp(14px,3vw,36px);display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+h1{font:700 clamp(30px,5vw,48px)/1.05 "Cabin Sketch",Kalam,cursive;margin:0;text-wrap:balance}
+.upd{color:var(--dim);font-size:14px}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:540px}
+nav button{font:700 17px Kalam,cursive;color:var(--chalk);background:transparent;border:2px solid var(--line);border-radius:22px;min-height:44px;padding:4px 0;cursor:pointer;transition:background .15s ease-out}
+nav button:hover{background:rgba(255,255,255,.07)}
+nav button[aria-current=true]{border-color:var(--chalk);background:rgba(255,255,255,.1)}
+nav button:focus-visible,.days:focus-visible{outline:3px solid var(--name);outline-offset:2px}
+</style>
+<div class="frame"><main class="board">
+<header><h1 id="wk">This week at Surf Simply</h1><span class="upd" id="upd" role="status"></span></header>
+<nav id="nav" aria-label="Days"></nav>
+
+<style>
+.days{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:20px;scroll-behavior:smooth;scrollbar-width:none;flex:1}
+.days::-webkit-scrollbar{display:none}
+.day{flex:0 0 100%;scroll-snap-align:start;min-width:0}
+@media(min-width:1000px){.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 34px;overflow:visible}.day{flex:none}}
+.day h2{font:700 30px/1.1 "Cabin Sketch",Kalam,cursive;margin:0 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.day h2 span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.day h2 small{font:400 16px Kalam,cursive;color:var(--dim)}
+.day h2 .today{color:var(--name);font-weight:700}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;padding:3px 0;border-bottom:1px dashed var(--line)}
+li:last-child{border-bottom:0}
+.t{white-space:nowrap;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.t i{font-style:normal;font-weight:400;font-size:.75em;margin-left:1px}
+.n{color:var(--name)}
+li.past{opacity:.45}
+.foot{margin-top:12px;display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--dim);font-size:16px}
+.foot b{color:var(--chalk);font-weight:700}
+.empty,.err{color:var(--dim);font-size:17px;padding:8px 0}
+.note{color:var(--dim);font-size:13px;margin:0}
+.legend{margin:0;font-size:18px}.legend:empty{display:none}
+</style>
+<section class="days" id="days" tabindex="0" aria-label="Schedule by day"></section>
+<p class="legend" id="legend"></p>
+<p class="note" id="note">Times are Costa Rica time. This board updates whenever the team changes the schedule.</p>
+</main></div>
+
+<script type="application/json" id="seed">{"week":"Dec 5 – 12","updated":"2026-12-09T15:53:20.301Z","legend":"Massage ↑ second floor · ↓ ground floor","days":[{"date":"2026-12-06","tides":{"high":"","low":""},"laundry":false,"lines":[{"time":"7:00am","text":"Breakfast","names":[],"sep":", "},{"time":"7:30am","text":"Meet the Coaches","names":[],"sep":", "},{"time":"8:00am","text":"Surf","names":[],"sep":", "},{"time":"10:15am","text":"Massage","names":["Bill ↓"],"sep":" / "},{"time":"10:30am","text":"Theory","names":[],"sep":", "},{"time":"11:30am","text":"Etiquette Lecture","names":[],"sep":", "},{"time":"11:30am","text":"Massage","names":["Margaret ↓"],"sep":" / "},{"time":"12:30pm","text":"Lunch","names":[],"sep":", "},{"time":"2:00pm","text":"Theory","names":[],"sep":", "},{"time":"2:30pm","text":"Surf","names":[],"sep":", "},{"time":"6:00pm","text":"Home & Cocktails / Dinner","names":[],"sep":", "}]},{"date":"2026-12-07","tides":{"high":"","low":""},"laundry":false,"lines":[{"time":"6:00am","text":"Stretch","names":[],"sep":", "},{"time":"6:30am","text":"Light / Cold Breakfast","names":[],"sep":", "},{"time":"7:00am","text":"Surf (OTB)","names":[],"sep":", "},{"time":"9:00am","text":"Snack & Coffee","names":[],"sep":", "},{"time":"9:00am","text":"Massage","names":["Duke ↓"],"sep":" / "},{"time":"10:00am","text":"Theory","names":[],"sep":", "},{"time":"10:00am","text":"Offsite Massage @ Bodhi Tree","names":["Michael","Chris"],"sep":", "},{"time":"10:15am","text":"Massage","names":["Melissa ↓","Kathleen ↑"],"sep":" / "},{"time":"10:30am","text":"Surf (WW)","names":["Amber","Carol","Kent","Ryan","Mason","Jim"],"sep":", "},{"time":"11:00am","text":"Brunch","names":[],"sep":", "},{"time":"11:30am","text":"Massage","names":["Jim ↑","Amber ↓"],"sep":" / "},{"time":"12:45pm","text":"Massage","names":["Kent ↑"],"sep":" / "},{"time":"1:30pm","text":"Theory","names":[],"sep":", "},{"time":"2:30pm","text":"Surf","names":[],"sep":", "},{"time":"4:45pm","text":"Offsite Dinner – La Luna","names":[],"sep":", "}]},{"date":"2026-12-08","tides":{"high":"","low":""},"laundry":false,"lines":[{"time":"5:30am","text":"Snack & Coffee","names":[],"sep":", "},{"time":"6:00am","text":"Surf","names":[],"sep":", "},{"time":"8:30am","text":"Breakfast Buffet","names":[],"sep":", "},{"time":"9:00am","text":"Guest Group Photo","names":[],"sep":", "},{"time":"9:15am","text":"Theory","names":[],"sep":", "},{"time":"9:15am","text":"Massage","names":["Carol ↑"],"sep":" / "},{"time":"10:00am","text":"Surf (WW)","names":[],"sep":", "},{"time":"11:15am","text":"Massage","names":["Michael ↑"],"sep":" / "},{"time":"11:30am","text":"Wave Forecasting Lecture","names":[],"sep":", "},{"time":"12:30pm","text":"Lunch","names":[],"sep":", "},{"time":"12:30pm","text":"Massage","names":["Chris ↑"],"sep":" / "},{"time":"1:30pm","text":"Theory","names":[],"sep":", "},{"time":"2:30pm","text":"Surf","names":[],"sep":", "},{"time":"3:45pm","text":"Stretch","names":[],"sep":", "},{"time":"6:00pm","text":"Home & Cocktails / Dinner","names":[],"sep":", "}]},{"date":"2026-12-09","tides":{"high":"","low":""},"laundry":false,"lines":[{"time":"6:30am","text":"Nature Walk @ Experience Nosara","names":["Margaret","Bill"],"sep":", "},{"time":"6:45am","text":"Taxi to Mountain Biking (Nosara MTB)","names":["Ryan","Mason"],"sep":", "},{"time":"7:30am","text":"Taxi to Sport Fishing (Vibert's Secret Spot)","names":["Carol","Amber","Duke","Kent"],"sep":", "},{"time":"8:30am","text":"Breakfast","names":[],"sep":", "},{"time":"8:30am","text":"Pick-up from Nosara MTB","names":["Ryan","Mason"],"sep":", "},{"time":"9:00am","text":"Massage","names":["Ryan ↑","Mason ↓"],"sep":" / "},{"time":"9:40am","text":"Taxi to Offsite Massage (Tree Top Spa Bodhi Tree)","names":["Michael","Chris"],"sep":", "},{"time":"10:15am","text":"Massage","names":["Bill ↓","Margaret ↑"],"sep":" / "},{"time":"10:20am","text":"Taxi to Mani + Pedi (Beauty Bar)","names":["Melissa"],"sep":", "},{"time":"11:00am","text":"Surf Stretch","names":[],"sep":", "},{"time":"11:00am","text":"Pick-up from Tree Top Spa Bodhi Tree","names":["Michael","Chris"],"sep":", "},{"time":"11:30am","text":"Massage","names":["Kathleen ↑","Jim ↓"],"sep":" / "},{"time":"11:30am","text":"Pick-up from Beauty Bar","names":["Melissa"],"sep":", "},{"time":"12:00pm","text":"Pick-up from Vibert's Secret Spot","names":["Carol","Amber","Duke","Kent"],"sep":", "},{"time":"12:20pm","text":"Taxi to Mani + Pedi (Beauty Bar)","names":["Margaret","Bill"],"sep":", "},{"time":"1:00pm","text":"Massage","names":["Melissa ↓"],"sep":" / "},{"time":"1:30pm","text":"Cold Plunge + Sauna @ Harmony Healing Centre","names":["Michael","Chris"],"sep":", "},{"time":"1:30pm","text":"Pick-up from Beauty Bar","names":["Margaret","Bill"],"sep":", "},{"time":"2:30pm","text":"Massage","names":["Duke ↑"],"sep":" / "},{"time":"3:00pm","text":"Cold Plunge + Sauna @ Harmony Healing Centre","names":["Jim","Kathleen"],"sep":", "},{"time":"3:30pm","text":"Facial @ Harmony Healing Centre","names":["Melissa"],"sep":", "},{"time":"4:00pm","text":"Massage","names":["Amber ↑"],"sep":" / "},{"time":"5:50pm","text":"Taxi to dinner at Sendero","names":["Jim","Kathleen"],"sep":", "},{"time":"7:30pm","text":"Pick-up from Sendero","names":["Jim","Kathleen"],"sep":", "}]},{"date":"2026-12-10","tides":{"high":"","low":""},"laundry":false,"lines":[{"time":"6:00am","text":"Surf Stretch","names":[],"sep":", "},{"time":"6:30am","text":"Snack & Coffee","names":[],"sep":", "},{"time":"7:00am","text":"Surf","names":[],"sep":", "},{"time":"9:00am","text":"Snack & Coffee","names":[],"sep":", "},{"time":"9:00am","text":"Massage","names":["Kent ↓"],"sep":" / "},{"time":"10:00am","text":"Theory","names":[],"sep":", "},{"time":"10:15am","text":"Massage","names":["Michael ↓"],"sep":" / "},{"time":"11:00am","text":"Brunch","names":[],"sep":", "},{"time":"11:30am","text":"Massage","names":["Chris ↓"],"sep":" / "},{"time":"1:30pm","text":"Theory","names":[],"sep":", "},{"time":"2:00pm","text":"Board Design Lecture","names":[],"sep":", "},{"time":"2:30pm","text":"Surf","names":[],"sep":", "},{"time":"4:45pm","text":"Offsite Dinner – Tierra Magnifica","names":[],"sep":", "}]},{"date":"2026-12-11","tides":{"high":"","low":""},"laundry":false,"lines":[{"time":"6:00am","text":"Stretch","names":[],"sep":", "},{"time":"6:30am","text":"Light / Cold Breakfast","names":[],"sep":", "},{"time":"7:00am","text":"Surf","names":[],"sep":", "},{"time":"9:00am","text":"Snack & Coffee","names":[],"sep":", "},{"time":"10:00am","text":"Theory","names":[],"sep":", "},{"time":"10:15am","text":"Massage","names":["Ryan ↓"],"sep":" / "},{"time":"11:00am","text":"Brunch","names":[],"sep":", "},{"time":"11:30am","text":"Breath Hold Lecture","names":[],"sep":", "},{"time":"11:30am","text":"Massage","names":["Carol ↓"],"sep":" / "},{"time":"1:00pm","text":"Massage","names":["Mason ↓"],"sep":" / "},{"time":"2:00pm","text":"Theory","names":[],"sep":", "},{"time":"3:00pm","text":"Surf","names":[],"sep":", "},{"time":"3:00pm","text":"Early Departure","names":["Michael","Chris"],"sep":", "},{"time":"5:15pm","text":"Slideshow / Video Interviews","names":[],"sep":", "},{"time":"5:15pm","text":"Cocktails & Appetizers","names":[],"sep":", "},{"time":"6:30pm","text":"Dinner","names":[],"sep":", "}]}]}</script>
+<script>
+{
+  // When hosted, point this at the published data file. Empty = use the copy saved in the page.
+  const DATA_URL = 'data.json';
+  const REFRESH_MS = 2 * 60 * 1000;
+  const TZ = 'America/Costa_Rica';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const wd = iso => { const [y,m,d] = iso.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)).getUTCDay(); };
+  const md = iso => { const [y,m,d] = iso.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}); };
+  const crNow = () => { const p = new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+    const g = t => p.find(x => x.type === t).value; return { date: `${g('year')}-${g('month')}-${g('day')}`, mins: +g('hour') * 60 + +g('minute') }; };
+  const toMins = t => { const m = /^(\d+):(\d+)(am|pm)$/.exec(t); if (!m) return -1; let h = +m[1] % 12; if (m[3] === 'pm') h += 12; return h * 60 + +m[2]; };
+  const timeHtml = t => { const m = /^(\d+:\d+)(am|pm)$/.exec(t); return m ? `${esc(m[1])}<i>${m[2]}</i>` : esc(t); };
+
+  const daysEl = document.getElementById('days'), navEl = document.getElementById('nav');
+  let data = null, firstRender = true, sel = -1;
+
+  function render() {
+    if (!data || !Array.isArray(data.days)) { daysEl.innerHTML = '<p class="err">The schedule could not be loaded. Check your connection and refresh the page.</p>'; return; }
+    const now = crNow();
+    document.getElementById('wk').textContent = data.week ? `This week · ${data.week}` : 'This week at Surf Simply';
+    if (data.updated) document.getElementById('upd').textContent = 'Updated ' + new Date(data.updated).toLocaleString('en-US',{timeZone:TZ,weekday:'short',hour:'numeric',minute:'2-digit'});
+    document.getElementById('legend').textContent = data.legend || '';
+    navEl.innerHTML = data.days.map((d, i) => `<button type="button" data-i="${i}" aria-current="${sel >= 0 ? i === sel : d.date === now.date}">${esc(DAYS[wd(d.date)].slice(0,3))}</button>`).join('');
+    daysEl.innerHTML = data.days.map((d, i) => {
+      const isToday = d.date === now.date, isPast = d.date < now.date;
+      const rows = (d.lines || []).map(l => {
+        const past = isPast || (isToday && toMins(l.time) >= 0 && toMins(l.time) < now.mins - 30);
+        const who = (l.names || []).length ? ` <span class="n">– ${esc(l.names.join(l.sep || ', '))}</span>` : '';
+        return `<li class="${past ? 'past' : ''}"><span class="t">${timeHtml(l.time)}</span><span>${esc(l.text)}${who}</span></li>`;
+      }).join('');
+      const t = d.tides || {}, foot = [];
+      if (t.low || t.high) foot.push(`Tides ${t.low ? `low <b>${esc(t.low)}</b>` : ''}${t.low && t.high ? ' · ' : ''}${t.high ? `high <b>${esc(t.high)}</b>` : ''}`);
+      if (d.laundry) foot.push('<b>Laundry day</b>');
+      return `<article class="day" id="d${i}" aria-label="${esc(DAYS[wd(d.date)])}">
+        <h2><span>${esc(DAYS[wd(d.date)])}</span><small>${esc(md(d.date))}</small>${isToday ? '<small class="today">Today</small>' : ''}</h2>
+        ${rows ? `<ul>${rows}</ul>` : '<p class="empty">Nothing on the board yet</p>'}
+        ${foot.length ? `<div class="foot">${foot.map(f => `<span>${f}</span>`).join('')}</div>` : ''}
+      </article>`;
+    }).join('');
+    if (firstRender) { firstRender = false; const i = data.days.findIndex(d => d.date === now.date); if (i > 0) go(i, 'auto'); }
+  }
+  function go(i, behavior) {
+    const el = document.getElementById('d' + i); if (!el) return; sel = i;
+    if (getComputedStyle(daysEl).display === 'grid') el.scrollIntoView({ behavior: behavior || 'smooth', block: 'start' });
+    else daysEl.scrollTo({ left: el.offsetLeft - daysEl.offsetLeft, behavior: behavior || 'smooth' });
+    navEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.i === i)));
+  }
+  navEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
+  daysEl.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const cur = Math.round(daysEl.scrollLeft / Math.max(1, daysEl.clientWidth));
+    go(Math.max(0, Math.min((data?.days?.length || 1) - 1, cur + (e.key === 'ArrowRight' ? 1 : -1)))); e.preventDefault();
+  });
+
+  try { data = JSON.parse(document.getElementById('seed').textContent); } catch (e) { data = null; }
+  render();
+  async function refresh() {
+    if (!DATA_URL || DATA_URL.startsWith('__')) return;
+    try { const r = await fetch(DATA_URL + (DATA_URL.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+      if (r.ok) { data = await r.json(); render(); } } catch (e) { /* keep the last good copy on screen */ }
+  }
+  refresh(); setInterval(refresh, REFRESH_MS); setInterval(render, 60 * 1000);
+}
+</script>
+</body>
+</html>
